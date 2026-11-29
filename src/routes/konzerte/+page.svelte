@@ -47,6 +47,17 @@
 							{/if}
 						</p>
 
+						{#if concert.schedule?.length}
+							<dl class="schedule">
+								{#each concert.schedule as slot}
+									<div>
+										<dt>{slot.label}</dt>
+										<dd class="numeral">{slot.time} Uhr</dd>
+									</div>
+								{/each}
+							</dl>
+						{/if}
+
 						<div class="body">
 							{#each concert.description as paragraph}
 								<p>{paragraph}</p>
@@ -60,16 +71,21 @@
 							</blockquote>
 						{/if}
 
-						{#if concert.tickets_url}
+						{#if concert.tickets_url || concert.box_office}
 							<div class="actions">
-								<a
-									class="action action--ticket"
-									href={concert.tickets_url}
-									rel="noopener"
-									target="_blank"
-								>
-									Tickets
-								</a>
+								{#if concert.tickets_url}
+									<a
+										class="action action--ticket"
+										href={concert.tickets_url}
+										rel="noopener"
+										target="_blank"
+									>
+										Tickets
+									</a>
+								{/if}
+								{#if concert.box_office}
+									<p class="box-office">{concert.box_office}</p>
+								{/if}
 							</div>
 						{/if}
 					</div>
@@ -207,8 +223,42 @@
 		color: var(--steel);
 	}
 
+	.schedule {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.25rem 2.5rem;
+		margin: 0 0 2rem;
+	}
+
+	.schedule dt {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: var(--step--1);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+
+	.schedule dd {
+		margin: 0.3rem 0 0;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: var(--step-1);
+		color: var(--silver);
+	}
+
 	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.5rem;
 		margin-top: 2.5rem;
+	}
+
+	.box-office {
+		margin: 0;
+		font-style: italic;
+		color: var(--silver-dim);
 	}
 
 	.concert-media :global(.frame) {

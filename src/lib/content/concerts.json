@@ -12,6 +12,12 @@
 		"venue": "Nikolaikirche",
 		"city": "Heilbronn",
 		"tickets_url": "https://ti.to/blastofeternity/dornenreich-vinsta-2026",
+		"schedule": [
+			{ "label": "Einlass", "time": "18:00" },
+			{ "label": "Vinsta", "time": "18:30" },
+			{ "label": "Dornenreich", "time": "19:45" }
+		],
+		"box_office": "Abendkasse 35 € (Restkarten)",
 		"image": {
 			"src": "/images/concerts/dornenreich-2026",
 			"widths": [500, 800, 1200],

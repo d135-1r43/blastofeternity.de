@@ -219,6 +219,10 @@ export type Concert = {
 	venue: string;
 	city: string;
 	tickets_url: string | null;
+	/** Running order on the night, e.g. doors and set times ("18:00"). */
+	schedule?: { label: string; time: string }[];
+	/** Box-office note shown next to the ticket button. */
+	box_office?: string;
 	image: Image | null;
 	description: string[];
 	quote?: { text: string; source: string };
