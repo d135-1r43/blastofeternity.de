@@ -6,11 +6,8 @@ import {
 	getPodcast,
 	getUpcomingConcerts
 } from '$lib/content';
+import { directusAsset, directusSrcset } from '$lib/directus';
 import type { HeroSlide } from '$lib/types';
-
-/** A Directus asset scaled to `width`, never past its own size. */
-const directusAsset = (url: string, width: number) =>
-	`${url}?width=${width}&quality=75&fit=inside&format=auto&withoutEnlargement=true`;
 
 export async function load() {
 	const [festival, announcements, concerts, podcast, pages, photos] = await Promise.all([
@@ -30,9 +27,6 @@ export async function load() {
 	// While a festival is on sale the hero cycles through the festival photos;
 	// between editions it shows one picture from the last one and says thank you.
 	const { image } = pages.home.thanks;
-	// Never ask Directus for more than the original: past it, it answers with a
-	// broken AVIF instead of the full-size image.
-	const directusWidths = [...[800, 1400, 1800].filter((w) => w < image.width), image.width];
 	const heroPhotos: HeroSlide[] = festival
 		? festivalPhotos.map((p) => ({
 				id: p.id,
@@ -45,7 +39,7 @@ export async function load() {
 				{
 					id: 'thanks',
 					src: directusAsset(image.url, 1800),
-					srcset: directusWidths.map((w) => `${directusAsset(image.url, w)} ${w}w`).join(', '),
+					srcset: directusSrcset(image, [800, 1400, 1800]),
 					width: image.width,
 					height: image.height,
 					position: image.position

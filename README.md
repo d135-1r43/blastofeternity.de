@@ -38,6 +38,24 @@ The records are shaped the way Directus returns them — `id`, `status`, `sort`,
 snake_case fields, ISO dates — so the JSON files can be imported as collections
 more or less as they stand. `src/lib/types.ts` is the contract.
 
+### Galleries
+
+The pictures under `/galerie` already live in Directus, not in the repo. There is
+one record per festival year in `boe_galleries`, and `getGalleries()` reads them at
+build time:
+
+| Collection           | Fields                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `boe_galleries`      | `status`, `year`, `title`, `date_label`, `photographer`, `photos` (→ `boe_gallery_photos`) |
+| `boe_gallery_photos` | `gallery`, `sort`, `band`, `alt`, `image` (→ `directus_files`)                             |
+
+For a new year, upload the pictures, add a gallery with the new `year`, set it to
+`published` and rebuild. The overview, `/galerie/<year>/` and the sitemap follow;
+no code changes. Bands appear in the order of their first photo's `sort`.
+
+Both collections and the files need public read access. If Directus does not
+answer, the build fails on purpose rather than publish the site without them.
+
 ### Moving to Directus
 
 `src/lib/content.ts` is the only file that has to change. Every accessor is

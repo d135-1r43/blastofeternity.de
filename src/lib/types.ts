@@ -272,6 +272,27 @@ export type Photo = Image & {
 	year: number;
 };
 
+/* --------------------------------------------- collection: boe_galleries (Directus) */
+
+/** One picture in a festival gallery; the file itself lives in Directus. */
+export type GalleryPhoto = {
+	id: string;
+	/** Directus asset URL; takes `?width=…` transforms. */
+	url: string;
+	width: number;
+	height: number;
+	alt: string;
+};
+
+/** The pictures of one festival edition, grouped by band in running order. */
+export type Gallery = {
+	year: number;
+	title: string;
+	date_label: string | null;
+	photographer: string | null;
+	bands: { name: string; photos: GalleryPhoto[] }[];
+};
+
 /* ------------------------------------------------------------- singleton: pages */
 
 export type Section = {

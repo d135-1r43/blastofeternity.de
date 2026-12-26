@@ -20,6 +20,10 @@
 			"href": "/konzerte"
 		},
 		{
+			"label": "Galerie",
+			"href": "/galerie"
+		},
+		{
 			"label": "Podcast",
 			"href": "/podcast"
 		},
