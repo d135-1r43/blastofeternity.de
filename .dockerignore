@@ -8,3 +8,5 @@ originals
 Dockerfile
 .dockerignore
 .DS_Store
+.env
+.env.*

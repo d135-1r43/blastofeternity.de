@@ -34,6 +34,8 @@ import type {
 	Concert,
 	Festival,
 	FestivalAnnouncement,
+	Gallery,
+	GalleryPhoto,
 	LuxPhoto,
 	Pages,
 	Partner,
@@ -146,4 +148,73 @@ export async function getLuxPhotos(): Promise<LuxPhoto[]> {
 		console.warn(`Lux in Tenebris photos unavailable, slide skipped: ${error}`);
 		return [];
 	}
+}
+
+const DIRECTUS_URL = 'https://directus.herhoffer.net';
+
+type GalleryRecord = {
+	year: number;
+	title: string;
+	date_label: string | null;
+	photographer: string | null;
+	photos: {
+		band: string;
+		alt: string | null;
+		image: { id: string; width: number; height: number } | null;
+	}[];
+};
+
+let galleries: Promise<Gallery[]> | undefined;
+
+/**
+ * The festival galleries, newest first: one published record in Directus per
+ * year. Read at build time, so a new gallery appears with the next build.
+ *
+ * A failed request fails the build on purpose. Leaving the galleries out would
+ * publish a site whose gallery pages have vanished; this way the old one stays.
+ */
+export function getGalleries(): Promise<Gallery[]> {
+	galleries ??= fetchGalleries().catch((error) => {
+		// Do not hold on to a failure, or the dev server would need a restart.
+		galleries = undefined;
+		throw error;
+	});
+	return galleries;
+}
+
+async function fetchGalleries(): Promise<Gallery[]> {
+	const query = new URLSearchParams({
+		'filter[status][_eq]': 'published',
+		sort: '-year',
+		limit: '-1',
+		fields:
+			'year,title,date_label,photographer,photos.band,photos.alt,photos.image.id,photos.image.width,photos.image.height',
+		'deep[photos][_sort]': 'sort',
+		'deep[photos][_limit]': '-1'
+	});
+	const res = await fetch(`${DIRECTUS_URL}/items/boe_galleries?${query}`, {
+		signal: AbortSignal.timeout(15_000)
+	});
+	if (!res.ok) throw new Error(`Galleries unavailable: Directus answered HTTP ${res.status}`);
+	const { data } = (await res.json()) as { data: GalleryRecord[] };
+
+	return data
+		.map(({ photos, ...gallery }) => {
+			const bands = new Map<string, GalleryPhoto[]>();
+			for (const { band, alt, image } of photos) {
+				if (!image) continue;
+				bands.set(band, [
+					...(bands.get(band) ?? []),
+					{
+						id: image.id,
+						url: `${DIRECTUS_URL}/assets/${image.id}`,
+						width: image.width,
+						height: image.height,
+						alt: alt ?? `${band} live beim ${gallery.title}`
+					}
+				]);
+			}
+			return { ...gallery, bands: [...bands].map(([name, photos]) => ({ name, photos })) };
+		})
+		.filter((gallery) => gallery.bands.length > 0);
 }

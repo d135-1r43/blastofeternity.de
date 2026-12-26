@@ -1,12 +1,13 @@
-import { getSite } from '$lib/content';
+import { getGalleries, getSite } from '$lib/content';
 
 export const prerender = true;
 
-/** Every route on the site. Static, because every route is. */
-const paths = [
+/** Every route on the site but the gallery years, which come from Directus. */
+const staticPaths = [
 	'/',
 	'/boe/',
 	'/konzerte/',
+	'/galerie/',
 	'/podcast/',
 	'/uber-uns/',
 	'/kontakt/',
@@ -15,7 +16,8 @@ const paths = [
 ];
 
 export async function GET() {
-	const site = await getSite();
+	const [site, galleries] = await Promise.all([getSite(), getGalleries()]);
+	const paths = [...staticPaths, ...galleries.map(({ year }) => `/galerie/${year}/`)];
 	const today = new Date().toISOString().slice(0, 10);
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>
